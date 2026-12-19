@@ -1,0 +1,35 @@
+name: Build oxipng for raptorlake
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Install nightly toolchain with rust-src
+        shell: pwsh
+        run: rustup toolchain install nightly --profile minimal --component rust-src
+
+      - name: Check toolchain
+        shell: pwsh
+        run: cargo +nightly --version
+
+      - name: Compile oxipng (aggressive MSVC + build-std)
+        shell: pwsh
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-cpu=raptorlake -C target-feature=+crt-static -C link-arg=/LTCG"
+          CFLAGS_x86_64_pc_windows_msvc: "/O2 /Ob3 /arch:AVX2 /GL /Gw /favor:INTEL64"
+          CARGO_PROFILE_RELEASE_LTO: "fat"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
+          CARGO_PROFILE_RELEASE_PANIC: "abort"
+          CARGO_PROFILE_RELEASE_STRIP: "symbols"
+        run: |
+          cargo +nightly install oxipng --locked `
+            --target x86_64-pc-windows-msvc `
+            -Z build-std=std,panic_abort `
+            --root out
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxipng-windows-raptorlake
+          path: out/bin/oxipng.exe
