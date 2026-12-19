@@ -16,8 +16,8 @@ jobs:
       - name: Compile oxipng (aggressive MSVC + build-std)
         shell: pwsh
         env:
-          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-cpu=raptorlake -C target-feature=+crt-static -C link-arg=/LTCG"
-          CFLAGS_x86_64_pc_windows_msvc: "/O2 /Ob3 /arch:AVX2 /GL /Gw /favor:INTEL64"
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-cpu=raptorlake -C target-feature=+crt-static"
+          CFLAGS_x86_64_pc_windows_msvc: "/O2 /Ob3 /arch:AVX2 /Gw /favor:INTEL64"
           CARGO_PROFILE_RELEASE_LTO: "fat"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
           CARGO_PROFILE_RELEASE_PANIC: "abort"
